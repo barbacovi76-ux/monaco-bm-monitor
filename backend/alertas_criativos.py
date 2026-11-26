@@ -110,18 +110,52 @@ def fmt_num(v: float) -> str:
 
 # ── META API ─────────────────────────────────────────────────────
 
+def contas_ativas_config() -> set:
+    """Retorna conjunto de account_ids marcados como ativo=true no config.json."""
+    cfg_path = BACKEND_DIR / "config.json"
+    if not cfg_path.exists():
+        return set()
+    try:
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        ids = set()
+        for c in cfg.get("contas", []):
+            if c.get("ativo", True):
+                aid = c.get("account_id", "")
+                # normaliza: remove prefixo "act_" para comparar com a API
+                ids.add(aid.replace("act_", ""))
+        return ids
+    except Exception as e:
+        log.warning(f"Não foi possível ler config.json: {e}")
+        return set()
+
+
 def buscar_contas(token: str) -> list:
-    """Retorna lista de contas de anúncio ativas."""
+    """Retorna apenas as contas ativas no config.json (com account_status=1 na API)."""
+    ids_permitidos = contas_ativas_config()
+    if not ids_permitidos:
+        log.warning("config.json vazio ou ausente — buscando todas as contas da BM.")
+
     url = (
         f"https://graph.facebook.com/{API_VERSION}/me/adaccounts"
-        f"?fields=id,name,account_status&limit=50&access_token={token}"
+        f"?fields=id,name,account_status&limit=200&access_token={token}"
     )
     r = requests.get(url, timeout=20)
     r.raise_for_status()
     d = r.json()
     if "error" in d:
         raise ValueError(f"Meta API erro: {d['error']['message']}")
-    return [c for c in d.get("data", []) if c.get("account_status") == 1]
+
+    contas = []
+    for c in d.get("data", []):
+        if c.get("account_status") != 1:
+            continue
+        # filtra pelo config quando ele estiver disponível
+        if ids_permitidos:
+            account_num = c["id"].replace("act_", "")
+            if account_num not in ids_permitidos:
+                continue
+        contas.append(c)
+    return contas
 
 
 def buscar_insights_conta(token: str, account_id: str, since: str, until: str) -> list:
