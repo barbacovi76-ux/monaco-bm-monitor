@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Criativos — Monaco Agency</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="monaco.css">
+<style>
+
+/* ── PAGE SHELL ── */
+.wrap { max-width: 1500px; margin: 0 auto; padding: 28px 28px 60px; }
+
+/* ── CFG BAR ── */
+.cfg {
+  background: var(--card); border: 1px solid var(--line);
+  border-left: 2px solid var(--mute);
+  border-radius: 10px;
+  padding: 12px 16px; margin-bottom: 24px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.cfg label { font-size: 11px; color: var(--mute); font-family: var(--mono); letter-spacing: .07em; white-space: nowrap; text-transform: uppercase; }
+.cfg input {
+  flex: 1; min-width: 280px;
+  background: var(--bg2); border: 1px solid var(--line2);
+  border-radius: 8px; padding: 8px 12px;
+  font-size: 12px; color: var(--ink); outline: none;
+  font-family: var(--mono); transition: border-color .12s;
+}
+.cfg input:focus { border-color: var(--mute); }
+
+/* ── PERIOD SWITCHER ── */
+.psw { display: flex; gap: 4px; }
+.psw-btn {
+  background: var(--card2); border: 1px solid var(--line2);
+  color: var(--mute); font-size: 10px; font-family: var(--mono);
+  letter-spacing: .08em; padding: 4px 10px;
+  border-radius: var(--r-pill); cursor: pointer;
+  transition: all var(--t-fast) var(--ease-out);
+  font-weight: 500;
+}
+.psw-btn:hover { border-color: var(--gold); color: var(--gold); }
+.psw-btn.on { background: var(--gold-bg); border-color: var(--gold); color: var(--gold); }
+
+/* ── KPI CARDS ── */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px; margin-bottom: 24px;
+}
+.mc {
+  background: linear-gradient(160deg, var(--card2) 0%, var(--card) 100%);
+  border: 1px solid var(--line);
+  border-top: 1px solid var(--gold-glow);
+  border-radius: var(--r-lg);
+  padding: 16px 20px;
+}
+.mc-lbl { font-size: 10px; color: var(--mute); text-transform: uppercase; letter-spacing: .1em; font-family: var(--mono); margin-bottom: 6px; }
+.mc-val { font-size: 28px; font-family: var(--sans); font-weight: 700; line-height: 1; }
+.mc-val.gold { color: var(--gold2); }
+.mc-val.r { color: var(--red); }
+.mc-val.a { color: var(--amber); }
+.mc-val.g { color: var(--green); }
+.mc-sub { font-size: 11px; color: var(--mute); margin-top: 4px; }
+
+/* ── ALERT BANNER ── */
+.alert-banner {
+  display: none;
+  align-items: flex-start; gap: 12px;
+  background: rgba(255,61,107,.07); border: 1px solid rgba(255,61,107,.25);
+  border-radius: var(--r); padding: 14px 16px;
+  margin-bottom: 20px;
+}
+.alert-banner.show { display: flex; }
+.alert-icon { color: var(--red); font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.alert-body { flex: 1; }
+.alert-title { font-size: 13px; font-weight: 600; color: var(--red); font-family: var(--sans); margin-bottom: 4px; }
+.alert-text { font-size: 12px; color: var(--ink2); line-height: 1.6; }
+
+/* ── CONTROLS ── */
+.ctrl {
+  display: flex; align-items: center; gap: 10px;
+  flex-wrap: wrap; margin-bottom: 16px;
+}
+.srch {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--card); border: 1px solid var(--line2);
+  border-radius: 8px; padding: 7px 12px;
+  flex: 1; min-width: 200px;
+}
+.srch i { color: var(--mute); font-size: 14px; }
+.srch input { background: none; border: none; outline: none; color: var(--ink); font-size: 13px; width: 100%; }
+.ctrl select {
+  background: var(--card); border: 1px solid var(--line2);
+  color: var(--ink2); font-size: 12px; padding: 7px 12px;
+  border-radius: 8px; outline: none; cursor: pointer;
+  font-family: var(--mono);
+}
+
+/* ── TABLE ── */
+.tbl-wrap {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--r-lg); overflow: hidden;
+}
+table { width: 100%; border-collapse: collapse; }
+thead { background: var(--card2); border-bottom: 1px solid var(--line2); }
+thead th {
+  padding: 10px 14px;
+  font-size: 10px; color: var(--mute);
+  text-align: left; font-family: var(--mono);
+  letter-spacing: .08em; text-transform: uppercase;
+  white-space: nowrap; cursor: pointer;
+  user-select: none;
+}
+thead th:hover { color: var(--ink2); }
+thead th .sa { color: var(--gold); }
+
+tbody tr {
+  border-bottom: 1px solid var(--line);
+  transition: background var(--t-micro);
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--card2); }
+tbody td {
+  padding: 11px 14px;
+  font-size: 12px; color: var(--ink2);
+  vertical-align: middle;
+}
+
+/* ── ROW STATUS COLORS ── */
+tbody tr.row-critical td:first-child { border-left: 3px solid var(--red); }
+tbody tr.row-warning td:first-child  { border-left: 3px solid var(--amber); }
+tbody tr.row-ok td:first-child       { border-left: 3px solid var(--green); }
+
+/* ── FREQ BADGE ── */
+.freq-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 13px; font-weight: 600;
+  padding: 3px 10px; border-radius: var(--r-pill);
+}
+.freq-badge.critical { background: rgba(255,61,107,.12); color: var(--red); border: 1px solid rgba(255,61,107,.3); }
+.freq-badge.warning  { background: rgba(245,166,35,.10); color: var(--amber); border: 1px solid rgba(245,166,35,.3); }
+.freq-badge.ok       { background: rgba(27,229,168,.08); color: var(--green); border: 1px solid rgba(27,229,168,.2); }
+
+/* ── PROGRESS BAR ── */
+.freq-bar-wrap { width: 100px; }
+.freq-bar {
+  height: 4px; border-radius: 2px;
+  background: var(--line2); overflow: hidden;
+}
+.freq-bar-fill {
+  height: 100%; border-radius: 2px;
+  transition: width .4s var(--ease-out);
+}
+.freq-bar-fill.critical { background: var(--red); }
+.freq-bar-fill.warning  { background: var(--amber); }
+.freq-bar-fill.ok       { background: var(--green); }
+.freq-bar-label { font-size: 10px; color: var(--mute); margin-top: 3px; font-family: var(--mono); }
+
+/* ── AD NAME ── */
+.ad-name { font-size: 12px; color: var(--ink); font-weight: 500; margin-bottom: 2px; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-adset { font-size: 10px; color: var(--mute); font-family: var(--mono); }
+
+/* ── CONTA LABEL ── */
+.conta-label { font-size: 12px; color: var(--ink2); font-weight: 500; }
+.conta-id { font-size: 10px; color: var(--dim); font-family: var(--mono); }
+
+/* ── STATUS DOT ── */
+.sdot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 5px; vertical-align: middle; }
+.sdot.r { background: var(--red); box-shadow: 0 0 6px var(--red); animation: pulse-r 1.5s infinite; }
+.sdot.a { background: var(--amber); }
+.sdot.g { background: var(--green); }
+@keyframes pulse-r { 0%,100%{ opacity:1 } 50%{ opacity:.4 } }
+
+/* ── CAMPAIGN LABEL ── */
+.cmp-name { font-size: 11px; color: var(--ink2); max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── LOADING / EMPTY ── */
+.loading { text-align: center; color: var(--mute); padding: 48px 0; font-size: 13px; font-family: var(--mono); letter-spacing: .05em; }
+.loading i { font-size: 28px; display: block; margin-bottom: 12px; opacity: .4; }
+
+/* ── REFRESH SPIN ── */
+.spin { animation: spin .6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── PAGE HEAD ── */
+.page-head { margin-bottom: 24px; }
+.page-eyebrow { font-size: 10px; color: var(--gold); font-family: var(--mono); letter-spacing: .15em; text-transform: uppercase; margin-bottom: 6px; }
+.page-title { font-size: 32px; font-weight: 700; font-family: var(--sans); color: var(--ink); line-height: 1; }
+.page-title span { color: var(--gold2); }
+
+/* ── THRESHOLD LEGEND ── */
+.legend {
+  display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+  margin-bottom: 20px; padding: 10px 14px;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.leg { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink2); font-family: var(--mono); }
+.leg-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* ── SECTION TITLE ── */
+.section-title {
+  font-size: 11px; color: var(--mute); font-family: var(--mono);
+  letter-spacing: .1em; text-transform: uppercase;
+  margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+}
+.section-title::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center; padding: 60px 0;
+  color: var(--mute); font-family: var(--mono); font-size: 12px;
+}
+.empty-state i { font-size: 36px; display: block; margin-bottom: 12px; opacity: .3; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .wrap { padding: 16px; }
+  .freq-bar-wrap { display: none; }
+  .ad-name { max-width: 160px; }
+  .cmp-name { display: none; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <a href="dashboard.html" class="logo">
+    <div class="logo-mark"><span>M</span></div>
+    <div class="logo-text">
+      <span class="logo-name">Monaco Agency</span>
+      <span class="logo-sub">BM Monitor</span>
+    </div>
+    <div class="logo-divider"></div>
+    <span class="logo-page">Criativos</span>
+  </a>
+
+  <div class="hdr-r">
+    <div class="psw">
+      <button class="psw-btn" onclick="setPeriodo('today')">HOJ</button>
+      <button class="psw-btn" onclick="setPeriodo('yesterday')">ONT</button>
+      <button class="psw-btn on" id="psw-7" onclick="setPeriodo('last_7d')">07D</button>
+      <button class="psw-btn" onclick="setPeriodo('last_14d')">14D</button>
+      <button class="psw-btn" onclick="setPeriodo('last_30d')">30D</button>
+    </div>
+    <a href="dashboard.html" class="btn"><i class="ti ti-chart-bar" aria-hidden="true"></i> Dashboard</a>
+    <a href="clientes.html" class="btn"><i class="ti ti-users" aria-hidden="true"></i> Clientes</a>
+    <a href="saldos_dash.html" class="btn"><i class="ti ti-wallet" aria-hidden="true"></i> Saldos</a>
+    <a href="bob_voice.html" class="btn"><i class="ti ti-robot" aria-hidden="true"></i> BOB</a>
+    <button onclick="carregarDados()" class="btn btn-primary" id="btn-load">
+      <i class="ti ti-refresh" aria-hidden="true" id="ico-load"></i> Carregar
+    </button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- TOKEN BAR -->
+  <div class="cfg" id="cfg-bar">
+    <label>Access Token</label>
+    <input type="password" id="tok-in" placeholder="EAAxx… (mesmo token do Dashboard)">
+    <button onclick="salvarToken()" class="btn btn-primary" style="border-radius:8px;">Salvar</button>
+    <span id="tok-status" style="font-size:11px;color:var(--mute);font-family:var(--mono);"></span>
+  </div>
+
+  <!-- PAGE HEAD -->
+  <div class="page-head">
+    <div class="page-eyebrow">Meta Ads · Saturação de Criativos</div>
+    <h1 class="page-title">Frequência <span>dos Anúncios</span></h1>
+  </div>
+
+  <!-- ALERT BANNER -->
+  <div class="alert-banner" id="alert-banner">
+    <i class="ti ti-alert-triangle alert-icon"></i>
+    <div class="alert-body">
+      <div class="alert-title" id="alert-title">Criativos saturados detectados</div>
+      <div class="alert-text" id="alert-text">—</div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="metrics" id="metrics">
+    <div class="mc"><div class="mc-lbl">Total de Ads</div><div class="mc-val gold" id="m-total">—</div><div class="mc-sub">anúncios analisados</div></div>
+    <div class="mc"><div class="mc-lbl">🔴 Saturados ≥3.0</div><div class="mc-val r" id="m-crit">—</div><div class="mc-sub">renovar imediatamente</div></div>
+    <div class="mc"><div class="mc-lbl">🟡 Alerta 2.5–2.9</div><div class="mc-val a" id="m-warn">—</div><div class="mc-sub">próximos do limite</div></div>
+    <div class="mc"><div class="mc-lbl">🟢 Saudáveis &lt;2.5</div><div class="mc-val g" id="m-ok">—</div><div class="mc-sub">frequência normal</div></div>
+    <div class="mc"><div class="mc-lbl">Freq. Média</div><div class="mc-val" id="m-avg">—</div><div class="mc-sub">todas as contas</div></div>
+    <div class="mc"><div class="mc-lbl">Contas</div><div class="mc-val gold" id="m-contas">—</div><div class="mc-sub">analisadas agora</div></div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <span style="font-size:11px;color:var(--mute);font-family:var(--mono);letter-spacing:.05em;">LEGENDA:</span>
+    <div class="leg"><div class="leg-dot" style="background:var(--green)"></div>&lt; 2.5 — Normal</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--amber)"></div>2.5 – 2.9 — Alerta</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--red)"></div>≥ 3.0 — Saturado</div>
+    <span style="margin-left:auto;font-size:10px;color:var(--dim);font-family:var(--mono);">Período: <span id="leg-periodo">7 dias</span></span>
+  </div>
+
+  <!-- CONTROLES -->
+  <div class="ctrl">
+    <div class="srch">
+      <i class="ti ti-search"></i>
+      <input type="text" id="busca" placeholder="Filtrar por anúncio, ad set ou conta…" oninput="filtrar()">
+    </div>
+    <select id="f-status" onchange="filtrar()">
+      <option value="">Todos os status</option>
+      <option value="critical">🔴 Saturados ≥3.0</option>
+      <option value="warning">🟡 Alerta 2.5–2.9</option>
+      <option value="ok">🟢 Saudáveis</option>
+    </select>
+    <select id="f-conta" onchange="filtrar()">
+      <option value="">Todas as contas</option>
+    </select>
+    <select id="ordenar" onchange="filtrar()">
+      <option value="freq_desc">Frequência ↓ (maior primeiro)</option>
+      <option value="freq_asc">Frequência ↑ (menor primeiro)</option>
+      <option value="gasto_desc">Investido ↓</option>
+      <option value="nome_asc">Nome A–Z</option>
+    </select>
+  </div>
+
+  <!-- SECTION: SATURADOS -->
+  <div id="sec-critical" style="display:none">
+    <div class="section-title"><i class="ti ti-flame" style="color:var(--red)"></i> Saturados — Renovar Imediatamente</div>
+    <div class="tbl-wrap" style="margin-bottom:24px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Anúncio</th>
+            <th>Conta</th>
+            <th>Campanha</th>
+            <th onclick="setSortCol('freq')" style="cursor:pointer">Freq. <span class="sa">↓</span></th>
+            <th>Barra</th>
+            <th>Investido</th>
+            <th>Alcance</th>
+            <th>Impressões</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-critical">
+          <tr><td colspan="9" class="loading"><i class="ti ti-flame"></i>Nenhum criativo saturado</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION: ALERTA -->
+  <div id="sec-warning" style="display:none">
+    <div class="section-title"><i class="ti ti-alert-circle" style="color:var(--amber)"></i> Alerta — Próximos do Limite</div>
+    <div class="tbl-wrap" style="margin-bottom:24px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Anúncio</th>
+            <th>Conta</th>
+            <th>Campanha</th>
+            <th>Freq.</th>
+            <th>Barra</th>
+            <th>Investido</th>
+            <th>Alcance</th>
+            <th>Impressões</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-warning">
+          <tr><td colspan="9" class="loading"><i class="ti ti-circle-check"></i>Nenhum em alerta</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION: OK -->
+  <div id="sec-ok">
+    <div class="section-title"><i class="ti ti-circle-check" style="color:var(--green)"></i> Saudáveis — Frequência Normal</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Anúncio</th>
+            <th>Conta</th>
+            <th>Campanha</th>
+            <th>Freq.</th>
+            <th>Barra</th>
+            <th>Investido</th>
+            <th>Alcance</th>
+            <th>Impressões</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-ok">
+          <tr><td colspan="9" class="loading"><i class="ti ti-refresh"></i>Cole o token e clique em Carregar</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script src="monaco-bg.js"></script>
+<script>
+
+// ── CONSTANTES ───────────────────────────────────────────────────
+const TK = 'monaco_meta_token';
+const API_VERSION = 'v19.0';
+const FREQ_CRIT = 3.0;   // saturado
+const FREQ_WARN = 2.5;   // alerta
+
+let todosAds = [];   // dados brutos da API
+let periodo  = 'last_7d';
+
+const PERIODOS = {
+  today:      { label: 'Hoje',       since: 0,  until: 0 },
+  yesterday:  { label: 'Ontem',      since: 1,  until: 1 },
+  last_7d:    { label: '7 dias',     since: 7,  until: 0 },
+  last_14d:   { label: '14 dias',    since: 14, until: 0 },
+  last_30d:   { label: '30 dias',    since: 30, until: 0 },
+};
+
+// ── PERÍODO ──────────────────────────────────────────────────────
+function setPeriodo(p) {
+  periodo = p;
+  document.querySelectorAll('.psw-btn').forEach(b => b.classList.remove('on'));
+  const map = { today:'HOJ', yesterday:'ONT', last_7d:'07D', last_14d:'14D', last_30d:'30D' };
+  document.querySelectorAll('.psw-btn').forEach(b => { if(b.textContent === map[p]) b.classList.add('on'); });
+  document.getElementById('leg-periodo').textContent = PERIODOS[p]?.label || p;
+  if(todosAds.length) filtrar();
+}
+
+function dateRange(p) {
+  const cfg = PERIODOS[p];
+  if(!cfg) return { since: p, until: p };
+  const today = new Date(); today.setHours(0,0,0,0);
+  const fmt = d => d.toISOString().split('T')[0];
+  const since = new Date(today); since.setDate(today.getDate() - cfg.since);
+  const until = new Date(today); until.setDate(today.getDate() - cfg.until);
+  return { since: fmt(since), until: fmt(until) };
+}
+
+// ── TOKEN ────────────────────────────────────────────────────────
+function salvarToken() {
+  const v = document.getElementById('tok-in').value.trim();
+  if(!v){ alert('Cole o token primeiro.'); return; }
+  localStorage.setItem(TK, v);
+  document.getElementById('tok-status').textContent = '✓ Salvo';
+  setTimeout(() => document.getElementById('tok-status').textContent = '', 2000);
+}
+
+function getToken() {
+  const inp = document.getElementById('tok-in').value.trim();
+  if(inp) return inp;
+  return localStorage.getItem(TK) || '';
+}
+
+// ── CARREGAR DADOS ───────────────────────────────────────────────
+async function carregarDados() {
+  const token = getToken();
+  if(!token){ alert('Cole o Access Token do Meta primeiro.'); return; }
+
+  const btn  = document.getElementById('btn-load');
+  const ico  = document.getElementById('ico-load');
+  btn.disabled = true;
+  ico.classList.add('spin');
+  btn.innerHTML = '<i class="ti ti-refresh spin" id="ico-load"></i> Carregando…';
+
+  todosAds = [];
+  ['tbody-critical','tbody-warning','tbody-ok'].forEach(id => {
+    document.getElementById(id).innerHTML = `<tr><td colspan="9" class="loading"><i class="ti ti-loader-2 spin"></i> Consultando Meta API…</td></tr>`;
+  });
+
+  const { since, until } = dateRange(periodo);
+
+  try {
+    // 1. Buscar contas de anúncio
+    const r1 = await fetch(`https://graph.facebook.com/${API_VERSION}/me/adaccounts?fields=id,name,account_status&limit=50&access_token=${token}`);
+    const d1  = await r1.json();
+    if(d1.error){ throw new Error(d1.error.message); }
+
+    const contas = (d1.data || []).filter(c => c.account_status === 1); // apenas ativas
+    if(!contas.length){ throw new Error('Nenhuma conta de anúncio ativa encontrada.'); }
+
+    // Preencher select de contas
+    const selConta = document.getElementById('f-conta');
+    selConta.innerHTML = '<option value="">Todas as contas</option>';
+    contas.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name;
+      selConta.appendChild(opt);
+    });
+
+    document.getElementById('m-contas').textContent = contas.length;
+
+    // 2. Para cada conta, buscar ads com insights de frequência
+    const promessas = contas.map(c => buscarAdsComFreq(token, c, since, until));
+    const resultados = await Promise.allSettled(promessas);
+
+    resultados.forEach(r => {
+      if(r.status === 'fulfilled' && r.value.length) {
+        todosAds.push(...r.value);
+      }
+    });
+
+    filtrar();
+
+  } catch(e) {
+    console.error(e);
+    ['tbody-critical','tbody-warning','tbody-ok'].forEach(id => {
+      document.getElementById(id).innerHTML = `<tr><td colspan="9" class="loading" style="color:var(--red)"><i class="ti ti-alert-circle"></i> Erro: ${e.message}</td></tr>`;
+    });
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<i class="ti ti-refresh" id="ico-load"></i> Carregar';
+}
+
+async function buscarAdsComFreq(token, conta, since, until) {
+  const fields = 'name,status,adset_name,campaign_name,insights.fields(frequency,reach,impressions,spend).date_preset(lifetime){frequency,reach,impressions,spend}';
+  // Buscar insights por período
+  const url = `https://graph.facebook.com/${API_VERSION}/${conta.id}/ads?fields=id,name,status,adset{name},campaign{name}&limit=200&filtering=[{"field":"status","operator":"IN","value":["ACTIVE","PAUSED"]}]&access_token=${token}`;
+
+  const r = await fetch(url);
+  const d = await r.json();
+  if(d.error) { console.warn(`Conta ${conta.name}:`, d.error.message); return []; }
+
+  const ads = d.data || [];
+  if(!ads.length) return [];
+
+  // Buscar insights para todos os ads desta conta em paralelo (batch)
+  const insightsUrl = `https://graph.facebook.com/${API_VERSION}/${conta.id}/insights?fields=ad_id,ad_name,adset_name,campaign_name,frequency,reach,impressions,spend&level=ad&time_range={"since":"${since}","until":"${until}"}&limit=500&access_token=${token}`;
+
+  const ri = await fetch(insightsUrl);
+  const di = await ri.json();
+  if(di.error) { console.warn(`Insights ${conta.name}:`, di.error.message); return []; }
+
+  const insightsMap = {};
+  (di.data || []).forEach(ins => {
+    insightsMap[ins.ad_id] = ins;
+  });
+
+  // Montar lista final
+  const resultado = [];
+  ads.forEach(ad => {
+    const ins = insightsMap[ad.id];
+    if(!ins) return; // sem dados no período
+
+    resultado.push({
+      ad_id:         ad.id,
+      ad_name:       ad.name,
+      ad_status:     ad.status,
+      adset_name:    ins.adset_name || ad.adset?.name || '—',
+      campaign_name: ins.campaign_name || ad.campaign?.name || '—',
+      freq:          parseFloat(ins.frequency || 0),
+      reach:         parseInt(ins.reach || 0),
+      impressions:   parseInt(ins.impressions || 0),
+      spend:         parseFloat(ins.spend || 0),
+      conta_id:      conta.id,
+      conta_nome:    conta.name,
+    });
+  });
+
+  return resultado;
+}
+
+// ── FILTRAR / RENDERIZAR ─────────────────────────────────────────
+function filtrar() {
+  const q       = document.getElementById('busca').value.toLowerCase();
+  const fStatus = document.getElementById('f-status').value;
+  const fConta  = document.getElementById('f-conta').value;
+  const ord     = document.getElementById('ordenar').value;
+
+  let lista = todosAds.filter(a => {
+    if(q && !( a.ad_name.toLowerCase().includes(q) ||
+               a.adset_name.toLowerCase().includes(q) ||
+               a.conta_nome.toLowerCase().includes(q) )) return false;
+    if(fConta && a.conta_id !== fConta) return false;
+    if(fStatus) {
+      if(fStatus === 'critical' && a.freq < FREQ_CRIT) return false;
+      if(fStatus === 'warning'  && (a.freq < FREQ_WARN || a.freq >= FREQ_CRIT)) return false;
+      if(fStatus === 'ok'       && a.freq >= FREQ_WARN) return false;
+    }
+    return true;
+  });
+
+  // Ordenar
+  lista.sort((a,b) => {
+    if(ord === 'freq_asc')   return a.freq - b.freq;
+    if(ord === 'freq_desc')  return b.freq - a.freq;
+    if(ord === 'gasto_desc') return b.spend - a.spend;
+    if(ord === 'nome_asc')   return a.ad_name.localeCompare(b.ad_name);
+    return b.freq - a.freq;
+  });
+
+  // KPIs
+  const criticos = todosAds.filter(a => a.freq >= FREQ_CRIT);
+  const alertas  = todosAds.filter(a => a.freq >= FREQ_WARN && a.freq < FREQ_CRIT);
+  const ok       = todosAds.filter(a => a.freq < FREQ_WARN && a.freq > 0);
+  const avgFreq  = todosAds.length ? (todosAds.reduce((s,a)=>s+a.freq,0)/todosAds.length).toFixed(2) : '—';
+
+  document.getElementById('m-total').textContent  = todosAds.length;
+  document.getElementById('m-crit').textContent   = criticos.length;
+  document.getElementById('m-warn').textContent   = alertas.length;
+  document.getElementById('m-ok').textContent     = ok.length;
+  document.getElementById('m-avg').textContent    = avgFreq;
+
+  // Banner de alerta
+  const banner = document.getElementById('alert-banner');
+  if(criticos.length || alertas.length) {
+    banner.classList.add('show');
+    document.getElementById('alert-title').textContent =
+      criticos.length
+        ? `⚠️ ${criticos.length} criativo(s) saturado(s) — ação necessária`
+        : `🟡 ${alertas.length} criativo(s) em alerta`;
+    const partes = [];
+    if(criticos.length) partes.push(`${criticos.length} com frequência ≥ ${FREQ_CRIT} (saturados, renovar agora)`);
+    if(alertas.length)  partes.push(`${alertas.length} com frequência entre ${FREQ_WARN}–${FREQ_CRIT-0.1} (próximos do limite)`);
+    document.getElementById('alert-text').textContent = partes.join(' · ');
+  } else {
+    banner.classList.remove('show');
+  }
+
+  // Renderizar seções
+  const critFilt  = lista.filter(a => a.freq >= FREQ_CRIT);
+  const warnFilt  = lista.filter(a => a.freq >= FREQ_WARN && a.freq < FREQ_CRIT);
+  const okFilt    = lista.filter(a => a.freq < FREQ_WARN && a.freq > 0);
+
+  document.getElementById('sec-critical').style.display = critFilt.length  ? '' : 'none';
+  document.getElementById('sec-warning').style.display  = warnFilt.length  ? '' : 'none';
+
+  renderTabela('tbody-critical', critFilt, 'critical');
+  renderTabela('tbody-warning',  warnFilt,  'warning');
+  renderTabela('tbody-ok',       okFilt,    'ok');
+
+  if(!lista.length && todosAds.length) {
+    document.getElementById('tbody-ok').innerHTML = `<tr><td colspan="9" class="loading"><i class="ti ti-filter"></i> Nenhum resultado para o filtro selecionado</td></tr>`;
+  }
+}
+
+function statusClass(freq) {
+  if(freq >= FREQ_CRIT) return 'critical';
+  if(freq >= FREQ_WARN) return 'warning';
+  return 'ok';
+}
+
+function fmtBrl(v) {
+  return 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function fmtNum(v) {
+  return v.toLocaleString('pt-BR');
+}
+
+function renderTabela(tbodyId, lista, tipo) {
+  const tbody = document.getElementById(tbodyId);
+  if(!lista.length) {
+    const msgs = { critical:'Nenhum criativo saturado', warning:'Nenhum criativo em alerta', ok:'Nenhum resultado' };
+    tbody.innerHTML = `<tr><td colspan="9" class="loading"><i class="ti ti-circle-check"></i>${msgs[tipo]}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = lista.map(a => {
+    const cls    = statusClass(a.freq);
+    const pct    = Math.min(100, (a.freq / 4) * 100); // barra: 4.0 = 100%
+    const rowCls = cls === 'critical' ? 'row-critical' : cls === 'warning' ? 'row-warning' : 'row-ok';
+    const statusTxt = a.ad_status === 'ACTIVE' ? '<span class="sdot r"></span>Ativo' : '<span class="sdot" style="background:var(--dim)"></span>Pausado';
+
+    return `<tr class="${rowCls}">
+      <td>
+        <div class="ad-name" title="${esc(a.ad_name)}">${esc(a.ad_name)}</div>
+        <div class="ad-adset">${esc(a.adset_name)}</div>
+      </td>
+      <td>
+        <div class="conta-label">${esc(a.conta_nome)}</div>
+        <div class="conta-id">${a.conta_id}</div>
+      </td>
+      <td><div class="cmp-name" title="${esc(a.campaign_name)}">${esc(a.campaign_name)}</div></td>
+      <td>
+        <span class="freq-badge ${cls}">${a.freq.toFixed(2)}</span>
+      </td>
+      <td>
+        <div class="freq-bar-wrap">
+          <div class="freq-bar"><div class="freq-bar-fill ${cls}" style="width:${pct}%"></div></div>
+          <div class="freq-bar-label">${a.freq.toFixed(1)} / 4.0</div>
+        </div>
+      </td>
+      <td style="font-family:var(--mono);font-size:12px;white-space:nowrap">${fmtBrl(a.spend)}</td>
+      <td style="font-family:var(--mono);font-size:12px">${fmtNum(a.reach)}</td>
+      <td style="font-family:var(--mono);font-size:12px">${fmtNum(a.impressions)}</td>
+      <td style="font-size:11px;white-space:nowrap">${statusTxt}</td>
+    </tr>`;
+  }).join('');
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── INIT ─────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem(TK);
+  if(saved) {
+    document.getElementById('tok-in').value = saved;
+    document.getElementById('tok-status').textContent = '✓ Token salvo';
+  }
+  setPeriodo('last_7d');
+});
+
+</script>
+</body>
+</html>
