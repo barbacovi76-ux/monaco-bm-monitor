@@ -190,7 +190,7 @@ def montar_mensagem(criticos: list, alertas: list, periodo_label: str) -> str:
 
     total = len(criticos) + len(alertas)
     linhas.append(f"📊 Total: {total} criativo(s) no radar")
-    linhas.append("👉 Ver dashboard: https://barbacovi76-ux.github.io/monaco-bm-monitor/criativos.html")
+    linhas.append("👉 Ver dashboard: https://barbacovi76-ux.github.io/monaco-bm-monitor/frontend/criativos.html")
 
     return "\n".join(linhas)
 
