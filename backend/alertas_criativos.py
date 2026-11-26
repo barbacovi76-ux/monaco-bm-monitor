@@ -83,15 +83,21 @@ def salvar_log(dados: dict):
     LOG_PATH.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def ja_alertado_hoje(log_dados: dict, ad_id: str, nivel: str) -> bool:
-    hoje = hora_brt().date().isoformat()
-    return log_dados.get(ad_id, {}).get("data") == hoje and log_dados[ad_id].get("nivel") == nivel
+def semana_atual() -> str:
+    """Retorna a chave da semana atual no formato YYYY-WNN."""
+    hoje = hora_brt().date()
+    ano, semana, _ = hoje.isocalendar()
+    return f"{ano}-W{semana:02d}"
+
+
+def ja_alertado_semana(log_dados: dict, ad_id: str, nivel: str) -> bool:
+    sem = semana_atual()
+    return log_dados.get(ad_id, {}).get("semana") == sem and log_dados[ad_id].get("nivel") == nivel
 
 
 def marcar_alertado(log_dados: dict, ad_id: str, nivel: str, ad_name: str, conta: str):
-    hoje = hora_brt().date().isoformat()
     log_dados[ad_id] = {
-        "data":     hoje,
+        "semana":   semana_atual(),
         "nivel":    nivel,
         "ad_name":  ad_name,
         "conta":    conta,
@@ -161,36 +167,32 @@ def enviar_whatsapp(numero: str, mensagem: str) -> bool:
 # ── MONTAR MENSAGEM ───────────────────────────────────────────────
 
 def montar_mensagem(criticos: list, alertas: list, periodo_label: str) -> str:
-    agora = hora_brt().strftime("%d/%m %H:%M")
+    data = hora_brt().strftime("%d/%m/%Y")
     linhas = [
-        f"⚠️ *SATURAÇÃO DE CRIATIVOS — BOB*",
-        f"📅 {agora} · Período: {periodo_label}",
+        f"🔔 *Relatório de Criativos — BOB*",
+        f"📅 {data} · Últimos {DIAS_PERIODO} dias",
         "",
     ]
 
     if criticos:
-        linhas.append(f"🔴 *SATURADOS (freq ≥ {FREQ_CRITICO:.1f}) — Renovar agora:*")
+        linhas.append(f"🔴 *SATURADOS — Renovar agora (freq ≥ {FREQ_CRITICO:.1f}):*")
         for a in criticos:
-            linhas.append(
-                f"  • *{a['ad_name'][:50]}*\n"
-                f"    Conta: {a['conta_nome']} | Freq: *{a['freq']:.2f}* | "
-                f"Alcance: {fmt_num(a['reach'])} | Gasto: R$ {float(a['spend']):,.2f}"
-            )
+            conta = a['conta_nome'][:35]
+            nome  = a['ad_name'][:55]
+            linhas.append(f"• [{conta}] {nome}\n  Freq: *{a['freq']:.2f}* | Alcance: {fmt_num(a['reach'])}")
         linhas.append("")
 
     if alertas:
-        linhas.append(f"🟡 *ALERTA (freq {FREQ_ALERTA:.1f}–{FREQ_CRITICO - 0.1:.1f}) — Preparar renovação:*")
+        linhas.append(f"🟡 *ALERTA — Preparar renovação (freq {FREQ_ALERTA:.1f}–{FREQ_CRITICO - 0.1:.1f}):*")
         for a in alertas:
-            linhas.append(
-                f"  • *{a['ad_name'][:50]}*\n"
-                f"    Conta: {a['conta_nome']} | Freq: *{a['freq']:.2f}* | "
-                f"Alcance: {fmt_num(a['reach'])} | Gasto: R$ {float(a['spend']):,.2f}"
-            )
+            conta = a['conta_nome'][:35]
+            nome  = a['ad_name'][:55]
+            linhas.append(f"• [{conta}] {nome}\n  Freq: *{a['freq']:.2f}* | Alcance: {fmt_num(a['reach'])}")
         linhas.append("")
 
     total = len(criticos) + len(alertas)
-    linhas.append(f"📊 Total: {total} criativo(s) no radar")
-    linhas.append("👉 Ver dashboard: https://barbacovi76-ux.github.io/monaco-bm-monitor/frontend/criativos.html")
+    linhas.append(f"📊 {len(criticos)} saturado(s) · {len(alertas)} em alerta · {total} no total")
+    linhas.append("👉 https://barbacovi76-ux.github.io/monaco-bm-monitor/frontend/criativos.html")
 
     return "\n".join(linhas)
 
@@ -216,13 +218,7 @@ def rodar():
         log.error("META_TOKEN não definido. Abortando.")
         sys.exit(1)
 
-    # 2. Verificar janela horária
-    if not dentro_janela():
-        h_brt = hora_brt().strftime("%H:%M")
-        log.info(f"Fora da janela de alertas ({HORA_INICIO}h–{HORA_FIM}h BRT). Hora atual: {h_brt}. Encerrando.")
-        sys.exit(0)
-
-    # 3. Datas do período
+    # 2. Datas do período
     hoje  = hora_brt().date()
     since = (hoje - timedelta(days=DIAS_PERIODO)).isoformat()
     until = hoje.isoformat()
@@ -281,8 +277,8 @@ def rodar():
 
     # 7. Anti-duplicata — filtrar ads já alertados hoje no mesmo nível
     log_dados = carregar_log()
-    novos_criticos = [a for a in criticos if not ja_alertado_hoje(log_dados, a["ad_id"], "critico")]
-    novos_alertas  = [a for a in alertas  if not ja_alertado_hoje(log_dados, a["ad_id"], "alerta")]
+    novos_criticos = [a for a in criticos if not ja_alertado_semana(log_dados, a["ad_id"], "critico")]
+    novos_alertas  = [a for a in alertas  if not ja_alertado_semana(log_dados, a["ad_id"], "alerta")]
 
     if not novos_criticos and not novos_alertas:
         log.info("Todos os alertas já foram enviados hoje. Nada a reenviar.")
