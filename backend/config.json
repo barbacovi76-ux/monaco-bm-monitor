@@ -146,7 +146,7 @@
     {
       "nome": "MIL BR SVA LTDA",
       "account_id": "act_1054071956093512",
-      "ativo": false,
+      "ativo": true,
       "metricas": [
         "saldo"
       ],
@@ -263,7 +263,7 @@
     {
       "nome": "Dot Everton",
       "account_id": "act_1242530613606108",
-      "ativo": false,
+      "ativo": true,
       "metricas": [
         "saldo"
       ],
@@ -289,7 +289,7 @@
     {
       "nome": "CA - IZEE SECURITIZAD",
       "account_id": "act_1571125566708805",
-      "ativo": false,
+      "ativo": true,
       "metricas": [
         "saldo"
       ],
@@ -380,7 +380,7 @@
     {
       "nome": "Bari Pizzas",
       "account_id": "act_435579423245411",
-      "ativo": false,
+      "ativo": true,
       "metricas": [
         "saldo"
       ],
@@ -406,7 +406,7 @@
     {
       "nome": "Restaurante da Samires 2",
       "account_id": "act_1304028087651228",
-      "ativo": false,
+      "ativo": true,
       "metricas": [
         "saldo"
       ],
@@ -445,7 +445,7 @@
     {
       "nome": "CA-KVAgro",
       "account_id": "act_1949417395697365",
-      "ativo": false,
+      "ativo": true,
       "metricas": [
         "saldo"
       ],
@@ -458,7 +458,7 @@
     {
       "nome": "Estúdio Vitória Daronch",
       "account_id": "act_1517516869463790",
-      "ativo": false,
+      "ativo": true,
       "metricas": [
         "saldo"
       ],
@@ -650,7 +650,7 @@
     {
       "account_id": "act_1497714855067623",
       "nome_exibicao": "Cachorro Quente Imbatível",
-      "ativo": true
+      "ativo": false
     }
   ]
 }
