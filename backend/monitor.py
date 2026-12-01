@@ -530,7 +530,8 @@ def analisar_comparativo():
         return
 
     cfg         = carregar_config()
-    token       = os.getenv("META_TOKEN", cfg["meta"]["contas"][0]["access_token"])
+    _contas_cfg_tmp = cfg.get("contas") or cfg.get("meta", {}).get("contas", [])
+    token       = os.getenv("META_TOKEN", _contas_cfg_tmp[0].get("access_token", "") if _contas_cfg_tmp else "")
     api_version = cfg.get("meta", {}).get("api_version", "v19.0")
     _wpp_url  = os.getenv("WPP_API_URL",    cfg.get("whatsapp", {}).get("api_url",  "https://evolution-api-production-2227.up.railway.app"))
     _wpp_key  = os.getenv("WPP_API_KEY",    cfg.get("whatsapp", {}).get("api_key",  "monaco123"))
@@ -539,21 +540,13 @@ def analisar_comparativo():
     cfg_wpp   = {"api_url": _wpp_url, "api_key": _wpp_key, "instancia": _wpp_inst}
     grupo     = _wpp_dest
 
+    # Carrega contas ativas do config.json (fonte única de verdade)
+    contas_cfg = cfg.get("contas") or cfg.get("meta", {}).get("contas", [])
     CONTAS_FOOD = [
-        ("Rosa Sul Nova",          "act_2523170184768797"),
-        ("Mollinari Pizzaria",     "act_459274303920372"),
-        ("Villa Grano Pizzaria",   "act_909424425271250"),
-        ("Brados Pizzaria",        "act_972023765779926"),
-        ("Berlim Pizzaria",        "act_836447545843342"),
-        ("CA RJK SHOP",            "act_297417165372711"),
-        ("CA - Miotto Construtora","act_213109970735074"),
-        ("CA - ICGP",              "act_360815898753195"),
-        ("CA - Monaco Agency",     "act_732966175219099"),
-        ("BRUNA MACHADO - DOTCON", "act_1102427261426373"),
-        ("CA - AMK Estetica",      "act_590117117342811"),
-        ("JS - UNIFORME",          "act_1452225369942067"),
-        ("SH Tijolos",             "act_3858259327816511"),
+        (c.get("nome_exibicao") or c.get("nome", c["account_id"]), c["account_id"])
+        for c in contas_cfg if c.get("ativo", True)
     ]
+    log.info(f"analisar_comparativo: {len(CONTAS_FOOD)} contas ativas no config.json")
 
     # Periodos
     fim_atual    = hoje - timedelta(days=1)
