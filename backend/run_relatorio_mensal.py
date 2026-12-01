@@ -257,11 +257,15 @@ def montar_mensagem_mensal(dado: dict, since: str, until: str) -> str:
 # ── WhatsApp ──────────────────────────────────────────────────────────────────
 
 def enviar_whatsapp(texto: str, numero: str = GRUPO_RELATORIOS) -> bool:
-    url = f"{WPP_API_URL}/message/sendText/{WPP_INSTANCIA}"
+    api_url_clean = WPP_API_URL.rstrip("/")
+    url = f"{api_url_clean}/message/sendText/{WPP_INSTANCIA}"
     headers = {"apikey": WPP_API_KEY, "Content-Type": "application/json"}
     payload = {"number": numero, "textMessage": {"text": texto}}
+    log.info(f"  [WPP] URL: {url}")
+    log.info(f"  [WPP] Instancia: {WPP_INSTANCIA} | ApiKey presente: {bool(WPP_API_KEY)} | Numero: {numero}")
     try:
         r = requests.post(url, headers=headers, json=payload, timeout=20)
+        log.info(f"  [WPP] Status: {r.status_code} | Resposta: {r.text[:200]}")
         r.raise_for_status()
         return True
     except requests.exceptions.RequestException as e:
