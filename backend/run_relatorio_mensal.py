@@ -30,7 +30,7 @@ META_TOKEN       = os.getenv("META_TOKEN", "")
 WPP_API_URL      = os.getenv("WPP_API_URL", "https://evolution-api-production-2227.up.railway.app")
 WPP_API_KEY      = os.getenv("WPP_API_KEY", "")
 WPP_INSTANCIA    = os.getenv("WPP_INSTANCIA", "teste")
-GRUPO_RELATORIOS = os.getenv("GRUPO_RELATORIOS", "120363403884174816@g.us")
+GRUPO_RELATORIOS = os.getenv("GRUPO_OPERACOES", os.getenv("GRUPO_RELATORIOS", "120363403884174816@g.us"))
 DELAY_ENTRE_MSGS = 1.5  # segundos entre envios
 
 FOOD_KEYWORDS = [
