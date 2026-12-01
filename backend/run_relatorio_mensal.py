@@ -293,7 +293,8 @@ def main():
     erros    = 0
 
     for conta in contas:
-        log.info(f"Processando {conta['nome']} ({conta['account_id']})...")
+        nome_log = conta.get("nome_exibicao") or conta.get("nome", conta["account_id"])
+        log.info(f"Processando {nome_log} ({conta['account_id']})...")
         dado = processar_conta(conta, since, until)
 
         if dado["total_spend"] <= 0:
