@@ -259,7 +259,7 @@ def montar_mensagem_mensal(dado: dict, since: str, until: str) -> str:
 def enviar_whatsapp(texto: str, numero: str = GRUPO_RELATORIOS) -> bool:
     url = f"{WPP_API_URL}/message/sendText/{WPP_INSTANCIA}"
     headers = {"apikey": WPP_API_KEY, "Content-Type": "application/json"}
-    payload = {"number": numero, "text": texto}
+    payload = {"number": numero, "textMessage": {"text": texto}}
     try:
         r = requests.post(url, headers=headers, json=payload, timeout=20)
         r.raise_for_status()
