@@ -32,5 +32,5 @@ jobs:
           WPP_API_KEY:      ${{ secrets.WPP_API_KEY }}
           WPP_API_URL:      ${{ secrets.WPP_API_URL }}
           WPP_INSTANCIA:    ${{ secrets.WPP_INSTANCIA }}
-          GRUPO_RELATORIOS: ${{ secrets.GRUPO_RELATORIOS }}
+          GRUPO_OPERACOES: ${{ secrets.GRUPO_OPERACOES }}
         run: python backend/run_relatorio_mensal.py
