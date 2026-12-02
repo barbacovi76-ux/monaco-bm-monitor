@@ -87,13 +87,13 @@ def buscar_itens(account_id: str, token: str, tipo: str) -> list:
 
     # Filtra apenas status relevantes — evita lixo de contas antigas
     status_filtro = (
-        "ACTIVE,PAUSED,CAMPAIGN_PAUSED,IN_PROCESS"
+        '["ACTIVE","PAUSED","CAMPAIGN_PAUSED","IN_PROCESS"]'
         if tipo == "campanha"
-        else "ACTIVE,PAUSED,CAMPAIGN_PAUSED,ADSET_PAUSED,IN_PROCESS"
+        else '["ACTIVE","PAUSED","CAMPAIGN_PAUSED","ADSET_PAUSED","IN_PROCESS"]'
     )
 
     url = (f"https://graph.facebook.com/{API_VERSION}/{account_id}/{endpoint}"
-           f"?fields={campos}&effective_status=[{status_filtro}]"
+           f"?fields={campos}&effective_status={requests.utils.quote(status_filtro)}"
            f"&limit=200&access_token={token}")
     itens = []
     while url:
@@ -117,8 +117,9 @@ def buscar_desativados_recentes(account_id: str, token: str, tipo: str, desde_ts
     campos   = "id,name,status,effective_status,stop_time,updated_time"
 
     # Filtra apenas os DESATIVADOS com updated_time recente
+    status_des = requests.utils.quote('["PAUSED","CAMPAIGN_PAUSED","ADSET_PAUSED"]')
     url = (f"https://graph.facebook.com/{API_VERSION}/{account_id}/{endpoint}"
-           f"?fields={campos}&effective_status=[PAUSED,CAMPAIGN_PAUSED,ADSET_PAUSED]"
+           f"?fields={campos}&effective_status={status_des}"
            f"&limit=200&access_token={token}")
     itens = []
     while url:
