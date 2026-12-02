@@ -23,7 +23,7 @@ API_VERSION  = "v19.0"
 
 WPP_URL      = os.getenv("WPP_API_URL",    "https://evolution-api-production-2227.up.railway.app")
 WPP_KEY      = os.getenv("WPP_API_KEY",    "monaco123")
-WPP_INSTANCIA = os.getenv("WPP_INSTANCIA", "teste")
+WPP_INSTANCIA = os.getenv("WPP_INSTANCIA", "monaco")
 GRUPO_OPS    = os.getenv("GRUPO_OPERACOES","120363403884174816@g.us")
 
 DASHBOARD_URL = "https://barbacovi76-ux.github.io/monaco-bm-monitor/saldos_dash.html"
@@ -213,7 +213,16 @@ def main():
     print(f"Resultado: {len(encerradas)} encerradas ontem | {len(encerrando_hoje)} hoje | {len(encerrando_em3)} nos próximos 3 dias")
 
     if total == 0:
-        print("Nenhum encerramento detectado. Encerrando.")
+        print("Nenhum encerramento detectado. Enviando confirmação...")
+        mensagem_ok = (
+            f"✅ BOB Encerramentos — Monaco Agency\n"
+            f"{agora}\n\n"
+            f"Nenhuma campanha ou conjunto encerrando ontem, hoje ou nos próximos 3 dias.\n\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"{DASHBOARD_URL}"
+        )
+        ok = enviar_whatsapp(mensagem_ok)
+        print("✅ Confirmação enviada!" if ok else "❌ Falha ao enviar confirmação.")
         return
 
     # Montar mensagem
