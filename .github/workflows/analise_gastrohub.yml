@@ -1,0 +1,47 @@
+name: Análise GastroHub (food)
+
+on:
+  schedule:
+    # Toda segunda às 09:15 BRT (12:15 UTC): últimos 7 dias
+    - cron: '15 12 * * 1'
+    # Dia 1º de cada mês às 09:15 BRT (12:15 UTC): mês anterior
+    - cron: '15 12 1 * *'
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'semanal ou mensal'
+        required: false
+        default: 'semanal'
+      dry_run:
+        description: 'true = só mostra no log, não envia no WhatsApp'
+        required: false
+        default: 'false'
+
+jobs:
+  analise:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r backend/requirements.txt
+      - name: Define o modo
+        id: modo
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "modo=${{ github.event.inputs.modo }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "15 12 1 * *" ]; then
+            echo "modo=mensal" >> "$GITHUB_OUTPUT"
+          else
+            echo "modo=semanal" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Roda a análise
+        env:
+          META_TOKEN:      ${{ secrets.META_TOKEN }}
+          WPP_API_KEY:     ${{ secrets.WPP_API_KEY }}
+          WPP_API_URL:     ${{ secrets.WPP_API_URL }}
+          WPP_INSTANCIA:   ${{ secrets.WPP_INSTANCIA }}
+          GRUPO_OPERACOES: ${{ secrets.GRUPO_OPERACOES }}
+          DRY_RUN:         ${{ github.event.inputs.dry_run || 'false' }}
+        run: python backend/analise_gastrohub.py --modo "${{ steps.modo.outputs.modo }}"

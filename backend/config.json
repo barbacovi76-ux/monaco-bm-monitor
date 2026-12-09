@@ -11,7 +11,8 @@
       "limite_critico": null,
       "limite_baixo": null,
       "metodo_forcado": null,
-      "nome_exibicao": null
+      "nome_exibicao": null,
+      "food": true
     },
     {
       "nome": "Mollinari",
@@ -24,7 +25,8 @@
       "limite_critico": null,
       "limite_baixo": null,
       "metodo_forcado": null,
-      "nome_exibicao": null
+      "nome_exibicao": null,
+      "food": true
     },
     {
       "nome": "Berlim",
@@ -37,7 +39,8 @@
       "limite_critico": null,
       "limite_baixo": null,
       "metodo_forcado": null,
-      "nome_exibicao": null
+      "nome_exibicao": null,
+      "food": true
     },
     {
       "nome": "CA - Miotto Construtora",
@@ -388,7 +391,8 @@
       "limite_critico": null,
       "limite_baixo": null,
       "metodo_forcado": null,
-      "nome_exibicao": null
+      "nome_exibicao": null,
+      "food": true
     },
     {
       "nome": "Pizzas da Mi 02",
@@ -414,7 +418,8 @@
       "limite_critico": null,
       "limite_baixo": null,
       "metodo_forcado": null,
-      "nome_exibicao": null
+      "nome_exibicao": null,
+      "food": true
     },
     {
       "nome": "Perché Pizzaria 02",
@@ -427,7 +432,8 @@
       "limite_critico": null,
       "limite_baixo": null,
       "metodo_forcado": null,
-      "nome_exibicao": null
+      "nome_exibicao": null,
+      "food": true
     },
     {
       "nome": "CA - VILLLAS",
@@ -518,7 +524,8 @@
       "limite_critico": null,
       "limite_baixo": null,
       "metodo_forcado": null,
-      "nome_exibicao": null
+      "nome_exibicao": null,
+      "food": true
     },
     {
       "nome": "QUIOSQUE BARAO",
@@ -622,7 +629,8 @@
       "limite_critico": null,
       "limite_baixo": null,
       "metodo_forcado": null,
-      "nome_exibicao": null
+      "nome_exibicao": null,
+      "food": true
     },
     {
       "nome": "Perché Pizzaria",
@@ -640,12 +648,14 @@
     {
       "account_id": "act_1656827809788891",
       "nome_exibicao": "La Reina B8",
-      "ativo": true
+      "ativo": true,
+      "food": true
     },
     {
       "account_id": "act_1491430872390221",
       "nome_exibicao": "Capivara Urbana B8",
-      "ativo": true
+      "ativo": true,
+      "food": true
     },
     {
       "account_id": "act_1497714855067623",
