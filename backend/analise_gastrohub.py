@@ -14,6 +14,7 @@ Contas food: entradas do config.json com "ativo": true e "food": true.
 """
 
 import os
+import re
 import sys
 import json
 import time
@@ -95,7 +96,9 @@ def contas_food():
         if acc in vistos:
             continue
         vistos.add(acc)
-        out.append({"id": acc, "nome": c.get("nome_exibicao") or c.get("nome") or acc})
+        nome = c.get("nome_exibicao") or c.get("nome") or acc
+        nome = re.sub(r"\s+(B8|Nova|0?2)$", "", nome).strip()
+        out.append({"id": acc, "nome": nome})
     return out
 
 
